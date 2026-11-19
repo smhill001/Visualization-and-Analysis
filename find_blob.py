@@ -5,10 +5,13 @@ Created on Wed Apr  9 12:57:12 2025
 @author: smhil
 """
 import numpy as np
-from skimage.feature import peak_local_max
 from astropy.time import Time
 from copy import deepcopy
 import csv
+from skimage.measure import label, regionprops, find_contours
+from skimage.io import imread, imshow
+#import matplotlib.pyplot as pl
+
 
 
 def convert_one_time(row, col, mean_time_array):
@@ -29,10 +32,9 @@ def convert_one_time(row, col, mean_time_array):
 
 
 def find_blob(image_to_segment, intensity_image,threshold_abs=None, mode='max'):
-    import numpy as np
-    import pylab as pl
-    from skimage.measure import label, regionprops
-    from skimage.io import imread, imshow
+    #import pylab as pl
+    #from skimage.measure import label, regionprops
+    #from skimage.io import imread, imshow
 
     if threshold_abs is None:
         threshold_abs = np.nanmean(image_to_segment)
@@ -71,7 +73,7 @@ def process_blob(image_to_segment, intensity_image, LatLims, lon_lims,
         labeled_image (ndarray): Labeled regions, relabeled by ascending longitude.
         merged_props_sorted (list): List of dicts, each containing merged regionprops and lat/lon info.
     """
-    from skimage.measure import label, regionprops
+    #from skimage.measure import label, regionprops
     import numpy as np
 
     # Step 1: Segment image and get regionprops
@@ -193,9 +195,6 @@ def process_blob(image_to_segment, intensity_image, LatLims, lon_lims,
 
     return blob_mask, new_labeled_image, merged_props_sorted
 
-
-import csv
-
 def export_regions_to_csv(merged_props_sorted, threshold, filepath):
     """
     Export merged region properties to a CSV using only Python's built-in csv module.
@@ -264,9 +263,6 @@ def export_regions_to_csv(merged_props_sorted, threshold, filepath):
             writer.writerow(row)
 
 
-
-import matplotlib.pyplot as plt
-
 def plot_regions_on_axis(
     ax,
     labeled_image,
@@ -282,7 +278,7 @@ def plot_regions_on_axis(
 ):
     import numpy as np
     import matplotlib.pyplot as plt
-    from skimage.measure import find_contours
+    #from skimage.measure import find_contours
 
     if LatLims is None or lon_lims is None:
         raise ValueError("Both 'LatLims' and 'lon_lims' must be provided to convert to lat-lon coordinates.")

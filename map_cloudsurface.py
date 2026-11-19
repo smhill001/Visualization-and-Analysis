@@ -7,8 +7,10 @@ def surface_helper(fig3d,ax3d,LonSys,Lons,Lats,zmin,zmax,title,aspect=30):
     ax3d.invert_xaxis()
     ax3d.set_box_aspect((np.ptp(Lons), np.ptp(Lats), aspect))
     #ax3d.view_init(30, -60, 0) 
+    #ax3d.view_init(75 -60, 0) 
     #ax3d.view_init(45, -60, 0) 
-    ax3d.view_init(45, -45, 0) 
+    ax3d.view_init(60, -75, 0) 
+    #ax3d.view_init(45, -45, 0) 
     #ax3d.view_init(30, -45, 0) 
     #ax3d.view_init(15, -15, 0) 
     ax3d.set_xlabel('Sys '+LonSys+' Longitude deg')
@@ -20,7 +22,7 @@ def surface_helper(fig3d,ax3d,LonSys,Lons,Lats,zmin,zmax,title,aspect=30):
         ax3d.invert_zaxis()
     elif "on Ammonia Surface" in title:
         ax3d.set_zlabel('fNH3 (ppm)')
-        
+    ax3d.set_axis_off()
     #fig3d.subplots_adjust(left=0.05, bottom=0.03, right=0.98, top=0.95)     
     fig3d.subplots_adjust(left=0.05, bottom=0.2, right=0.98, top=0.8)     
 
@@ -41,11 +43,12 @@ def map_cloudsurface(PCld_patch,fNH3_patch_mb,RGB4Display,
     import pylab as pl
     import numpy as np
 
-    fig3dCld, ax3dCld = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d"})
-    fig3dboth, ax3dboth = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d"})
-    fig3dRGBPCld, ax3dRGBPCld = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d"})
-    fig3dRGBfNH3, ax3dRGBfNH3 = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d"})
-    fig3dNH3, ax3dNH3 = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d"})
+    fig3dCld, ax3dCld = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
+    fig3dboth, ax3dboth = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
+    fig3dRGBPCld, ax3dRGBPCld = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
+    fig3dRGBfNH3, ax3dRGBfNH3 = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
+    fig3dNH3, ax3dNH3 = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
+    fig3dIRTFPCld, ax3dIRTFPCld = pl.subplots(1,figsize=(12,8),subplot_kw={"projection": "3d","proj_type":"ortho"})
     
     # Make data.
     if dataversion==1 or dataversion==2:
@@ -79,15 +82,39 @@ def map_cloudsurface(PCld_patch,fNH3_patch_mb,RGB4Display,
                 str(90-LatLims[0])+'-S'+str(LatLims[1]-90)+\
                 '_Lon'+str(np.mod(360-int(LonLims[1]),360)).zfill(3)+'-'+\
                     str(np.mod(360-int(LonLims[0]),360)).zfill(3)
-
     print("############# fnskel=",fnskeleton)
+    
     ###########################################################################
     # Plot the Cloud surface.
     print("############# X, Y, Z=",X.shape,Y.shape,Z.shape)
+    ###########################################################################
+    # Create PCld facecolors as 4th data set
+    if dataversion=='H':
+        norm = colors.Normalize(vmin=500, vmax=3500)
+    else:
+        norm = colors.Normalize(vmin=1600, vmax=2200)
+    cmap = cm.get_cmap('Blues') 
+    facecolors = cmap(norm(Zraw))
+    ###########################################################################
+    #from matplotlib.colors import LightSource
+    #light = LightSource(
+    #    azdeg=225, 
+    #    altdeg=45,
+    #    hsv_min_val=0.8, # Darkens the deepest shadows (Lower = higher contrast)
+    #    hsv_max_val=1.0  # Brightens the highest peaks (Higher = punchier highlights)
+    #)
+    
+    #shaded_colors = light.shade_rgb(facecolors, Z, blend_mode='overlay')
+    
+    surfPCld = ax3dCld.plot_surface(X, Y, Z, facecolors=facecolors, shade=True,
+                                    #lightsource=light, 
+                                    rstride=1, cstride=1, antialiased=False)
 
-    surfPCld = ax3dCld.plot_surface(X, Y, Z, cmap="Blues",linewidth=0, 
-                                    antialiased=False,
-                                    vmin=0,vmax=3000)
+
+    #surfPCld = ax3dCld.plot_surface(X, Y, Z, cmap="Blues",linewidth=0, 
+    #                                antialiased=False,
+    #                                vmin=0,vmax=3000)
+    
     title='Cloud Pressure Plotted on Pressure Surface'
     if HDRCld:
         title=title+'\n'+HDRCld['DATE-OBS']
@@ -132,8 +159,22 @@ def map_cloudsurface(PCld_patch,fNH3_patch_mb,RGB4Display,
 
     ###########################################################################
     # Plot Context Image (RGB) on Pressure surface
+    #light = LightSource(
+    #    azdeg=225, 
+    #    altdeg=45,
+    #    hsv_min_val=0.8, # Darkens the deepest shadows (Lower = higher contrast)
+    #    hsv_max_val=1.0  # Brightens the highest peaks (Higher = punchier highlights)
+    #)
+    #facecolors=np.clip(Img,0.0,1.0)
+    #shaded_colors = light.shade_rgb(facecolors, Z, blend_mode='overlay')
+    
+    #surf = ax3dRGBPCld.plot_surface(X, Y, Z, facecolors=shaded_colors, shade=False,
+    #                                #lightsource=light, 
+    #                                rstride=1, cstride=1, antialiased=False)
+    
     surf = ax3dRGBPCld.plot_surface(X, Y, Z, facecolors=np.clip(Img,0.0,1.0),
                                     rstride=1, cstride=1, antialiased=False)
+    
     title='Context Image Plotted on Pressure Surface'
     if HDRCld and timeRGB:
         title=title+'\nPressure:'+HDRCld['DATE-OBS']+' | RGB: '+timeRGB+'Z'
@@ -143,6 +184,35 @@ def map_cloudsurface(PCld_patch,fNH3_patch_mb,RGB4Display,
     cbarRGBPCld.ax.set_visible(False)
     if HDRCld:
         fig3dRGBPCld.savefig(pathout+HDRCld['FILENAME'][0:26]+'L3Surf_ConP'+fnskeleton+'.png',dpi=300)
+
+    ###########################################################################
+    # Plot IRTF/iSHELL image from 2025-10-16 for special case on Pressure surface
+    
+    if dataversion=='H':
+    
+        IRTF=pl.imread("jup56_104img_prof_Large-NH3spec2-CropRot_CM2_L360_MAP-BARE-Crop.png")
+        
+        #from skimage.transform import resize
+        #enlarged_IRTF = resize(IRTF, (1200, 400), order=3)
+        from scipy.ndimage import zoom
+        enlarged_IRTF = zoom(IRTF, zoom=(10,10,1), order=3)
+        print("##############################################")
+        print("Z.shape=",Z.shape)
+        print("IRTF.shape=",IRTF.shape)
+        print("enlarged_IRTF.shape=",enlarged_IRTF.shape)
+        print("##############################################")
+        surf = ax3dIRTFPCld.plot_surface(X, Y, Z, facecolors=np.clip(enlarged_IRTF,0.0,1.0),
+                                        rstride=1, cstride=1, antialiased=False)
+        title='IRTF Image Plotted on Pressure Surface'
+        if HDRCld and timeRGB:
+            title=title+'\nPressure:'+HDRCld['DATE-OBS']+' | RGB: '+timeRGB+'Z'
+        surface_helper(fig3dIRTFPCld,ax3dIRTFPCld,LonSys,Lons,Lats,zmin,zmax,title,aspect=aspect)
+        #ax3dIRTFPCld.invert_xaxis()
+        cbarRGBPCld=fig3dCld.colorbar(surf, shrink=0.35, aspect=15, label='Pressure (mb)',
+                           pad=0.2)
+        cbarRGBPCld.ax.set_visible(False)
+        if HDRCld:
+            fig3dIRTFPCld.savefig(pathout+HDRCld['FILENAME'][0:26]+'L3Surf_IonP'+fnskeleton+'.png',dpi=300)
 
     ###########################################################################
     # Plot Context Image on fNH3 surface

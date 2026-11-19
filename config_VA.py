@@ -13,6 +13,9 @@ Fletcher_Profile_Out={'Astronomy2021':"c:/Astronomy/Projects/SAS 2021 Ammonia/Ju
 Profile_code={'Astronomy2021':"C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Profiles/code/",
             'SHill-Compute-01':"/mnt/data/git_repos/Jupiter_NH3_Analysis_P3/Profiles/code/"}
 
+Pipeline_path={'Astronomy2021':"C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/",
+            'SHill-Compute-01':"/mnt/data/git_repos/Jupiter_NH3_Analysis_P3/"}
+
 Plot_TEXES_code={'Astronomy2021':"c:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Photometry/code/",
             'SHill-Compute-01':"/mnt/data/git_repos/Jupiter_NH3_Analysis_P3/Photometry/code/"}
 

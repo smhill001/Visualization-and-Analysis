@@ -1,3 +1,5 @@
+import matplotlib.pyplot as pl
+
 def ApplyContours(axs1,RGBaxs,fNH3_patch_mb,tx_fNH3,PCld_patch_mb,tx_PCld,
                   LatLims,LonLims,IRTFcollection=False,IRTFaxs='',
                   CH4889collection=False,CH4889plot=False,CH4889axs='',
@@ -32,8 +34,9 @@ def ApplyContours(axs1,RGBaxs,fNH3_patch_mb,tx_fNH3,PCld_patch_mb,tx_PCld,
         temp=PC.plot_contours_on_patch(axs1[CH4889axs],PCld_patch_mb,LatLims,[360-LonLims[1],360-LonLims[0]],
                                         tx_PCld[:5], frmt='%3.0f', clr='r')
 
-def RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapplots,
-                   LonSys,dataversion=2,boxcorrdegrees=5):
+def RossbyWavePlot(collection,LonLims,CoLatLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapplots,
+                   LonSys,dataversion=2,boxcorrdegrees=5,LatSlices=[[11,8],[10,6],[6,3]]):
+    
 
     import sys
     sys.path.append('C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Winds/')
@@ -42,18 +45,20 @@ def RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapp
     from matplotlib import pyplot as pl
     from Winds_1D_Zonal import _xcorr1d_circular
 
-
-    # Assumes 15N - 15S range 
-    LatSlices=np.array([[11,8],[10,6],[6,3]])
+    LatSlices=np.array(LatSlices)
     Features=['Hot Spots','Cloud Plumes','NH3 Gyres']
-    for i in range(0,3):
+    print("LatSlices.shape()",LatSlices.shape[0])
+
+    #######################################################################
+    # Start loop over zonal (longitudinal) slices
+    #######################################################################
+    for i in range(0,LatSlices.shape[0]):
 
         figlc,axslc=pl.subplots(3,1,figsize=(figsz[0],figsz[1]), dpi=150, facecolor="white",
                               sharex=True)
         figlc.suptitle(collection)
 
-
-        LatSlice=15-LatSlices[i,:]
+        LatSlice=(90-CoLatLims[0])-LatSlices[i,:]
         if dataversion=='H':
             LatSlice=LatSlice*20
             lon_array=np.arange(LonLims[1],LonLims[0],-0.05)#+200
@@ -69,6 +74,9 @@ def RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapp
             hw_box = boxcorrdegrees
 
 
+        #######################################################################
+        # PLOT FNH3 AND PCLD
+        #######################################################################
         fNH3_array=np.mean(fNH3_patch_mb[LatSlice[0]:LatSlice[1],:],axis=0)
         PCld_array=np.mean(PCld_patch_mb[LatSlice[0]:LatSlice[1],:],axis=0)
         
@@ -98,31 +106,33 @@ def RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapp
         axslc[0].set_xlim(LonLims[1],LonLims[0]) #For SCT convention on LonLims
         
         dataout=np.flipud(np.column_stack([lon_array,fNH3_array,PCld_array]))
-        np.savetxt(fnout[:-4]+' '+str(LatSlices[i][1])+'-'+str(LatSlices[i][0])+'.csv', dataout, delimiter=',')
+        np.savetxt(fnout[:-4]+' '+str(LatSlices[i][1])+' to '+str(LatSlices[i][0])+'.csv', dataout, delimiter=',')
 
         axslcp0.set_ylabel("PCloud (mb)",color='k')
         axslcp0.tick_params(axis='both', which='major', labelsize=8)
-        axslc[0].set_title(str(LatSlices[i][1])+"-"+str(LatSlices[i][0])+"deg PG Latitude: "+Features[i],fontsize=10)
-        #axslc[1].set_title("6-10 deg PG Latitude - Plumes",fontsize=10)
-        #axslc[2].set_title("3-6 deg PG Latitude - NH3 Features",fontsize=10)
+        axslc[0].set_title(str(LatSlices[i][1])+" to "+str(LatSlices[i][0])+"deg PG Latitude: "+Features[i],fontsize=10)
         
-        #COMPUTE MEANS AND RESIDUALS
-        mean_fNH3 = np.mean(fNH3_array)
-        amp_fNH3 = np.max(np.abs(fNH3_array - mean_fNH3))
+        #######################################################################
+        # COMPUTE NORMALIZED MEANS
+        #######################################################################
+        mean_fNH3 = np.nanmean(fNH3_array)
+        amp_fNH3 = np.nanmax(np.abs(fNH3_array - mean_fNH3))
         norm_fnh3 = (fNH3_array - mean_fNH3) / amp_fNH3
-        
-        mean_PCld = np.mean(PCld_array)
-        amp_PCld = np.max(np.abs(PCld_array - mean_PCld))
+
+        mean_PCld = np.nanmean(PCld_array)
+        amp_PCld = np.nanmax(np.abs(PCld_array - mean_PCld))
         norm_PCld = (PCld_array - mean_PCld) / amp_PCld
         
-        axslc[1].plot(lon_array,norm_fnh3,color='C0',label='fNH3 Normalized')
-        axslcp1=axslc[1].twinx()
-        axslcp1.plot(lon_array,norm_PCld,color='k',label='PCld')
+        axslc[1].plot(lon_array,norm_fnh3,color='C0',label='fNH3')
+        axslc[1].plot(lon_array,norm_PCld,color='k',label='PCld')
         axslc[1].set_ylim(-1.0,1.0)
-        axslcp1.set_ylim(-1.0,1.0)
         axslc[1].tick_params(axis='both', which='major', labelsize=8)
-        axslcp1.tick_params(axis='both', which='major', labelsize=8)
+        axslc[1].set_title("Normalized Means")
+        axslc[1].legend(fontsize=8,loc='upper left',ncol=1,frameon=False)
 
+        #######################################################################
+        # COMPUTE RESIDUALS
+        #######################################################################
         resid = norm_fnh3 - norm_PCld
         
         nLons = len(lon_array) # number of columns
@@ -130,30 +140,28 @@ def RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapp
         n_steps = nLons - 2*hw_box
         cc = []#np.array(n_steps)
         
-        for i in range(n_steps):
-            cc.append(np.correlate(norm_fnh3[(i):(i+2*hw_box)], norm_PCld[(i):(i+2*hw_box)]))
+        for j in range(n_steps):
+            cc.append(np.correlate(norm_fnh3[(j):(j+2*hw_box)], norm_PCld[(j):(j+2*hw_box)]))
         
-        print("########## len(cc), np.max(np.abs(cc)= ",len(cc), np.max(np.abs(cc)))
-        cc_norm = cc / np.max(np.abs(cc))
+        print("########## len(cc), np.max(np.abs(cc)= ",len(cc), np.nanmax(np.abs(cc)))
+        cc_norm = cc / np.nanmax(np.abs(cc))
 
-        axslc[2].plot(lon_array,resid,color='C0',label='Residual (fNH3-PCld)')
+        axslc[2].plot(lon_array,resid,color='C0',label='Resid. (fNH3-PCld)')
         axslc[2].fill_between(lon_array,resid,color='C0',alpha=0.2)
-        axslcp2=axslc[2].twinx()
-        axslcp2.plot(lon_array[hw_box:(-hw_box)],cc_norm,color='k',label='Corr.coeff.')
+        axslc[2].plot(lon_array[hw_box:(-hw_box)],cc_norm,color='k',label='Corr.coeff.')
         axslc[2].set_ylim(-1.0,1.0)
-        axslcp2.set_ylim(-1.0,1.0)
         axslc[2].tick_params(axis='both', which='major', labelsize=8)
-        axslcp2.tick_params(axis='both', which='major', labelsize=8)
+        axslc[2].set_title("Normalized Residuals and Box Correlation")
+        axslc[2].legend(fontsize=8,ncol=1,frameon=False)
 
-
-    axslc[2].set_xlabel("System "+LonSys+" Longitude (deg)")
+        axslc[2].set_xlabel("System "+LonSys+" Longitude (deg)")
     
-    Rossby=np.sin((lon_array+30)*9*np.pi/180.)*20+100
-    #axslc[0].plot(lon_array,Rossby,color='k')
-
-    figlc.subplots_adjust(bottom=0.07,top=0.92,left=0.10,right=0.90)
+        Rossby=np.sin((lon_array+30)*9*np.pi/180.)*20+100
+        #axslc[0].plot(lon_array,Rossby,color='k')
     
-    figlc.savefig(fnout,dpi=150)
+        figlc.subplots_adjust(bottom=0.07,top=0.92,left=0.10,right=0.90)
+
+        figlc.savefig(fnout[:-4]+' '+str(LatSlices[i][1])+' to '+str(LatSlices[i][0]),dpi=150)
 
 
 def figsize_and_aspect(lats,LonLims):
@@ -305,11 +313,11 @@ def plot_optical_maps(LonLims,LatLims,collection,blendweightfNH3,
         DESCRIPTION.
 
     """
-    import pylab as pl
+    #import pylab as pl
     import numpy as np
     import plot_patch as PP
     import make_patch as MP
-    import map_cloudsurface as msurf
+    #import map_cloudsurface as msurf
     
     ###########################################################################
     #BEGIN PLOTTING
@@ -530,7 +538,7 @@ def make_bare_map(blendweight,ctbl,low,high,pathmapplots,collection,LonSys,env_d
     None.
 
     """
-    import pylab as pl
+    #import pylab as pl
     figpngfNH3,axspngfNH3=pl.subplots(1,figsize=(2.4,1.2), dpi=150, facecolor="black")
     axspngfNH3 = figpngfNH3.add_axes([0, 0, 1, 1],facecolor='black')
     axspngfNH3.imshow(blendweight,ctbl,vmin=low,vmax=high)
@@ -617,11 +625,21 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
 
     """
 
+    import sys
+    import os
+    import socket
+
+    os.chdir('/mnt/data/git_repos/Visualization-and-Analysis')
+    #import plot_profile_scatter as pps
+    hostname = socket.gethostname()
+    from config_VA import Host_path, Profile_code
+
+    sys.path.append(Profile_code[hostname])
+    sys.path.append('./Services')
+    sys.path.append('./Maps')
     import make_patch as MP
     import numpy as np
-    import plot_contours_on_patch as PC
-    import find_extrema as FX
-    import find_blob as FB
+    #import plot_contours_on_patch as PC #!!!! Disabled - need to make compatible with Apply Contours and imports
     import plot_patch as PP
     import make_lat_lon_str as MLLS
     import matplotlib.pyplot as pl
@@ -629,20 +647,9 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
     import map_and_context as mac
     import map_and_scatter as mas
     import read_fits_V2 as RF2
-    import socket
-
-    import sys
-    import os
-    sys.path.append('../Profiles/code')
-    sys.path.append('../Profiles/code')
-    sys.path.append('C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Profiles/code')
-    #import plot_profile_scatter as pps
-    hostname = socket.gethostname()
-    from config_VA import Host_path, Profile_code
-    import plot_roi_scatter as prs
-
-    import sys
-    sys.path.append("/mnt/data/git_repos/Jupiter_NH3_Analysis_P3/Profiles/code/")
+    import find_extrema as FX
+    import find_blob
+    #import plot_roi_scatter as prs
 
 
     latstr,lonstr=MLLS.make_lat_lon_str(LatLims,LonLims)
@@ -856,38 +863,38 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
         #NEDFthresh=1950
         NEDFthresh=2030
         fNH3_mask, labeled_fNH3, props_fNH3= \
-            FB.process_blob(fNH3_patch_mb, PCld_patch_mb, LatLims, LonLims, 
+            find_blob.process_blob(fNH3_patch_mb, PCld_patch_mb, LatLims, LonLims, 
                             timearray=blendweightTime_patch,
                             threshold_abs=NH3thresh, mode='max')
         print("******************")
         print("fNH3_mask.shape=",fNH3_mask.shape)
         Plum_mask, labeled_Plum, props_Plum= \
-            FB.process_blob(PCld_patch_mb, fNH3_patch_mb, LatLims, LonLims, 
+            find_blob.process_blob(PCld_patch_mb, fNH3_patch_mb, LatLims, LonLims, 
                             timearray=blendweightTime_patch, 
                             threshold_abs=Cloudthresh, mode='min')
         
         NEDF_mask, labeled_NEDF, props_NEDF= \
-            FB.process_blob(PCld_patch_mb, fNH3_patch_mb, LatLims, LonLims, 
+            find_blob.process_blob(PCld_patch_mb, fNH3_patch_mb, LatLims, LonLims, 
                             timearray=blendweightTime_patch, 
                             threshold_abs=NEDFthresh, mode='max')
         
-        FB.export_regions_to_csv(props_fNH3, NH3thresh, 
+        find_blob.export_regions_to_csv(props_fNH3, NH3thresh, 
                                  pathmapplots+collection+" Mean Sys"+LonSys+" "+lonstr+" "+latstr+" blobs "+str(NH3thresh)+" fNH3.csv")
-        FB.export_regions_to_csv(props_Plum, Cloudthresh, 
+        find_blob.export_regions_to_csv(props_Plum, Cloudthresh, 
                                  pathmapplots+collection+" Mean Sys"+LonSys+" "+lonstr+" "+latstr+" blobs "+str(Cloudthresh)+" Plum.csv")
-        FB.export_regions_to_csv(props_NEDF, NEDFthresh, 
+        find_blob.export_regions_to_csv(props_NEDF, NEDFthresh, 
                                  pathmapplots+collection+" Mean Sys"+LonSys+" "+lonstr+" "+latstr+" blobs "+str(NEDFthresh)+" NEDF.csv")
         print("$$$$$$$$$$$$$$$$$$$$$$$$$",LatLims,LonLims)
 
-        FB.plot_regions_on_axis(axs1[2], labeled_fNH3, props_fNH3,
+        find_blob.plot_regions_on_axis(axs1[2], labeled_fNH3, props_fNH3,
                                 lon_lims=LonLims,LatLims=LatLims,
                                 plot_contours=False, plot_masks=True,
                                 plot_labels=False,contour_color='C0')
-        FB.plot_regions_on_axis(axs1[2], labeled_Plum, props_Plum,
+        find_blob.plot_regions_on_axis(axs1[2], labeled_Plum, props_Plum,
                                 lon_lims=LonLims,LatLims=LatLims,
                                 plot_contours=False, plot_masks=True,
                                 plot_labels=False, contour_color='white')
-        FB.plot_regions_on_axis(axs1[2], labeled_NEDF, props_NEDF,
+        find_blob.plot_regions_on_axis(axs1[2], labeled_NEDF, props_NEDF,
                                 lon_lims=LonLims,LatLims=LatLims,
                                 plot_contours=False, plot_masks=True,
                                 plot_labels=False, contour_color='black')
@@ -1261,16 +1268,22 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
 
         Lons=[360-LonLims[1],360-LonLims[0]]
 
+        """
         if cont:
+            #ApplyContours(axs1,RGBaxs,fNH3_patch_mb,tx_fNH3,PCld_patch_mb,tx_PCld,
+            #                  LatLims,LonLims,IRTFcollection=False,IRTFaxs='',
+            #                  CH4889plot=False,CH4889axs='')
+
             temp=PC.plot_contours_on_patch(axNH3,fNH3_patch_mb,LatLims,Lons,
                                             tx_fNH3, frmt='%3.0f', clr='k')
+            
             temp=PC.plot_contours_on_patch(axCH4,PCld_patch_mb,LatLims,Lons,
                                             tx_PCld, frmt='%3.0f', clr='r')
             temp=PC.plot_contours_on_patch(axRGB,fNH3_patch_mb,LatLims,Lons,
                                             tx_fNH3, frmt='%3.0f', clr='k')
             temp=PC.plot_contours_on_patch(axRGB,PCld_patch_mb,LatLims,Lons,
                                             tx_PCld, frmt='%3.0f', clr='r')
-
+        """
 
         IRTF_patch_mb=MP.make_patch(blendweightIRTF,LatLims,[360-LonLims[1],360-LonLims[0]],
                                     180,180)
@@ -1311,11 +1324,11 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
             FX.extrema_overplot_all(results_extrema,axes = {'axNH3': axNH3, 'axCH4': axCH4, 'axRGB': axRGB})
 
         if segment:
-            FB.plot_regions_on_axis(axRGB, labeled_fNH3, props_fNH3,lon_lims=LonLims,LatLims=LatLims,
+            find_blob.plot_regions_on_axis(axRGB, labeled_fNH3, props_fNH3,lon_lims=LonLims,LatLims=LatLims,
                          plot_contours=False, plot_masks=True,plot_labels=False,contour_color='C0')
-            FB.plot_regions_on_axis(axRGB, labeled_Plum, props_Plum,lon_lims=LonLims,LatLims=LatLims,
+            find_blob.plot_regions_on_axis(axRGB, labeled_Plum, props_Plum,lon_lims=LonLims,LatLims=LatLims,
                          plot_contours=False, plot_masks=True,plot_labels=False, contour_color='white')
-            FB.plot_regions_on_axis(axRGB, labeled_NEDF, props_NEDF,lon_lims=LonLims,LatLims=LatLims,
+            find_blob.plot_regions_on_axis(axRGB, labeled_NEDF, props_NEDF,lon_lims=LonLims,LatLims=LatLims,
                          plot_contours=False, plot_masks=True,plot_labels=False, contour_color='black')
 
     ###########################################################################
@@ -1326,13 +1339,14 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
     print("Hello Hello Hello Hello Hello Hello Hello Hello Hello Hello Hello ")
     if waveplot:
         print("###################################################################")
-        print("#######PlotCM=",PlotCM)
-        print("PlotCM+LonRng,PlotCM-LonRng=",PlotCM+LonRng,PlotCM-LonRng)
+        #print("#######PlotCM=",PlotCM)
+        #print("PlotCM+LonRng,PlotCM-LonRng=",PlotCM+LonRng,PlotCM-LonRng)
         print("#######LonLims=",LonLims)
-        print("#######360-NH3LonLims=",360-np.array(LonLims))
+        #print("#######360-NH3LonLims=",360-np.array(LonLims))
         print("###################################################################")
 
-        RossbyWavePlot(collection,LonLims,fNH3_patch_mb,PCld_patch_mb,figsz,pathmapplots,LonSys)
+        RossbyWavePlot(collection,LonLims,LatLims,fNH3_patch_mb,PCld_patch_mb,figsz,
+                       pathmapplots,LonSys,LatSlices=[[-9,-11],[-4,-6],[-4,-6]])
     
     if segment:
         return(LatLims,blendweightPCloud,blendweightfNH3,blendRGBweight,

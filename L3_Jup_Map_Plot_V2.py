@@ -80,6 +80,10 @@ def GMM_overplot(axscor,obskey,ROI_ID,xaxistitle,dataversion='H',fNH3factor=1.0,
     path=Compare_data_path[hostname]
     #fn="new_mahalanobis_clusters.json"
     fn="new_mahalanobis_clusters 20260827.json"
+    #fn="clusters - 20261113.json"
+    print("222222222222 GMM_overplot: total_clusters= ",total_clusters)
+    #return()
+
 
     # Using a context manager ensures the file closes automatically
     #GMM_file='C:/Astronomy/Projects/SAS 2021 Ammonia/Visualization-and-Analysis/mahalanobis_clusters_with_covariances.json'
@@ -103,9 +107,11 @@ def GMM_overplot(axscor,obskey,ROI_ID,xaxistitle,dataversion='H',fNH3factor=1.0,
         param1,param2='AOI','CI'
     else:
         plottype=False
+    print("####################### plottype=",plottype)
     if plottype and dataversion=='H':
-        print("##############################")
+        print("4444444444444444444444444444")
         print("obskey+'-'+ROI_ID obskey+'-'+ROI_ID obskey+'-'+ROI_ID")
+        print(obskey+'-'+ROI_ID)
         print(obskey+'-'+ROI_ID in GMM_Mahalanobis)
         if obskey+'-'+ROI_ID in GMM_Mahalanobis:
             if plottype in GMM_Mahalanobis[obskey+'-'+ROI_ID]:
@@ -152,7 +158,7 @@ def compare_scatter_overplot(compare,axsscatter,axsmaps):
                     for i in range(0,3):
                         axsmaps[i].plot([x_limits[0],x_limits[1]],
                                         [header_PG_lats[col],header_PG_lats[col]],
-                                        linestyle='dashed',linewidth=1.0)
+                                        linestyle='dashed',linewidth=0.7)
     
         if 'GI2017' in compare:
             if compare['GI2017']:
@@ -423,8 +429,13 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                                                         target=target,
                                                         LimbCorrection=LimbCorrection,
                                                         dataversion=dataversion)
-                from scipy.ndimage import gaussian_filter
+                                
+                # Normalize aka white balance the RGB channels with manual factors
+                RGB[:,:,0]=RGB[:,:,0]/1.1
+                RGB[:,:,1]=RGB[:,:,1]/1.0
+                RGB[:,:,2]=RGB[:,:,2]/0.7
                 
+                #from scipy.ndimage import gaussian_filter               
                 # Smooth with a standard deviation (sigma) of 1 pixel
                 # Higher sigma values yield a heavier blur
                 #fNH3data=gaussian_filter(fNH3data,sigma=3)
@@ -578,9 +589,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                                                             dataversion=dataversion,noplot=False)
        
     if "wave" in plotoptions:
-        L4M.RossbyWavePlot(obskey,NH3LonLims,fNH3_patch_mb,PCld_patch,[6,6],
-                           pathmapplots,LonSys,dataversion=dataversion)
-
+        L4M.RossbyWavePlot(obskey,NH3LonLims,CoLatLims,fNH3_patch_mb,PCld_patch,[6,6],
+                           pathmapplots,LonSys,dataversion=dataversion,LatSlices=[[-11,-13],[-8,-10],[-6,-8]])
 
     ###########################################################################
     ## Just RGB and 5 micron
@@ -600,6 +610,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
     ###########################################################################
     ## Compute Band or ROI Scatter Plot (PCloud vs fNH3)
     ###########################################################################
+    print("0000000000000000000000 GMM_clusters= ",GMM_clusters)
+    #return()
     if "scatter" in plotoptions:
         maptitles=["Cloud Pressure (mb)",
                    "Context Image (673/502/395nm)",
@@ -628,6 +640,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
         #######################################################################
         # Overplot Gaussian Mixture Model (GMM) Mahalanobis ellipses
         #######################################################################
+        print("@@@@@@@@@@@@@@@@@@@@@ GMM_clusters= ",GMM_clusters)
+        #return()
         if 3<GMM_clusters<7:
             GMM_overplot(axsscatter,obskey,ROI_ID,maptitles[2],dataversion='H',
                          fNH3factor=fNH3factor,total_clusters=GMM_clusters)

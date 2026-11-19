@@ -34,6 +34,9 @@ def HST_Analysis_Script(obskeyHST,LonSys,HST=True,SCT=False,ROI=False,ROI_ID='',
             
     if HST:
         print("@@@@@@@@@@@@@@@@@@@@@ ROI_ID=",ROI_ID)
+        print("@@@@@@@@@@@@@@@@@@@@@ GMM_clusters= ",GMM_clusters)
+        #return()
+
         L3MP.L3_Jup_Map_Plot_V2(obskey=obskeyHST, 
                                 CoLatLims=CoLatLims,LonRng=LonRng,CMpref=CMpref,LonSys=LonSys, 
                                 subproj='SCubed 2025/'+obskeyHST,plotoptions=plotoptions,

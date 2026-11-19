@@ -8,7 +8,6 @@ import numpy as np
 from astropy.time import Time
 from copy import deepcopy
 import csv
-from skimage.feature import peak_local_max
 
 
 def convert_time(row_inds, col_inds, mean_time_array):
@@ -32,6 +31,8 @@ def convert_time(row_inds, col_inds, mean_time_array):
 
 
 def find_extrema(data, min_distance=4, threshold_abs=None, mode='max'):
+    from skimage.feature import peak_local_max
+
     if threshold_abs is None:
         threshold_abs = np.nanmean(data)
 

@@ -129,8 +129,8 @@ def plot_Mahal_ellipse(cov_matrixi,mean_patch1,mean_patch2,axscor,clr,alpha=0.8)
     anglei = np.degrees(np.arctan2(eigenvectorsi[1, 0], -eigenvectorsi[0, 0]))
     """
     # 2. Correct 2D 95% scale factor (~2.4477)
-    from scipy.stats import chi2
-    scale_factor = np.sqrt(chi2.ppf(0.95, df=2))
+    #from scipy.stats import chi2
+    scale_factor = np.sqrt(stats.chi2.ppf(0.95, df=2))
     
     # 3. Assign Major Axis to Width, Minor Axis to Height
     widthi  = 2 * np.sqrt(eigenvaluesi[0]) * scale_factor  # Major axis

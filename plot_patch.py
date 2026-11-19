@@ -50,7 +50,6 @@ def plot_patch(patch, LatLims, LonLims, CM2, LonRng, colorscale, axis,
     """
 
     import numpy as np
-    import pylab as pl
     from mpl_toolkits.axes_grid1 import make_axes_locatable
     import matplotlib.ticker as mticker
 
