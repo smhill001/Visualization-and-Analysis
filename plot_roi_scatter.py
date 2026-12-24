@@ -280,6 +280,11 @@ def plot_roi_scatter(obskey,dateobs,ROI_ID,patch1,patch2,Real_CM2,LatLims,LonLim
          "Gyre":'g',
          "Cloud Plume":'b',
          "Reference":'k'}           
+    #ROIcolors={"SED Hotspot":'r',
+    #     "SED in EZ(S)":'g',
+    #     "SED Cloud Plume":'b',
+    #     "SEB Reference":'k'}           
+
 
     ROIout={obskey:{'dateobs':dateobs,'roilabel':[],'nsamples':[],'mean1':[],'stdv1':[],
             'mean2':[],'stdv2':[],'slope':[],'intercept':[],
@@ -314,13 +319,14 @@ def plot_roi_scatter(obskey,dateobs,ROI_ID,patch1,patch2,Real_CM2,LatLims,LonLim
         print(RLatLims[0]*scale,RLatLims[1]*scale,
                          RLonLims[0]*scale,RLonLims[1]*scale)
         
-        subpatch1=patch1[RLatLims[0]*scale:RLatLims[1]*scale,
-                         RLonLims[0]*scale:RLonLims[1]*scale]
-        subpatch2=patch2[RLatLims[0]*scale:RLatLims[1]*scale,
-                         RLonLims[0]*scale:RLonLims[1]*scale]*fNH3factor
+        subpatch1=patch1[int(RLatLims[0]*scale):int(RLatLims[1]*scale),
+                         int(RLonLims[0]*scale):int(RLonLims[1]*scale)]
+        subpatch2=patch2[int(RLatLims[0]*scale):int(RLatLims[1]*scale),
+                         int(RLonLims[0]*scale):int(RLonLims[1]*scale)]*fNH3factor
 
         if dataversion=="H":
-            axscor.scatter(subpatch2,subpatch1,marker=".",s=2,color=ROIcolors[R],linewidths=0,alpha=1.0,label=R)
+            #axscor.scatter(subpatch2,subpatch1,marker=".",s=2,color=ROIcolors[R],linewidths=0,alpha=1.0,label=R)
+            axscor.scatter(subpatch2,subpatch1,marker="o",s=5.0,color=ROIcolors[R],linewidths=0,alpha=0.6,label=R)
         else:
             axscor.scatter(subpatch2,subpatch1,marker="o",s=3.0,color=ROIcolors[R],alpha=0.8,label=R)
             

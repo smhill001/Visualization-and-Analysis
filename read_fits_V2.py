@@ -79,7 +79,9 @@ def read_fits_map_L3_V2(obskey="20251016UTa",imagetype="Map",Level="L3",
     import numpy as np
     pathin=Host_path[hostname]+config_VA[dataversion]
     #pathSci=pathin+"New_Results/"+obskey[:-1]+"/"+obskey+"/"+Level+'/'
-    pathSci=pathin+"/"+obskey[:-1]+"/"+obskey+"/"+Level+'/'
+    #pathSci=pathin+"/"+obskey[:-1]+"/"+obskey+"/"+Level+'/'
+    pathSci=pathin+"/"+obskey[0:10]+"/"+obskey+"/"+Level+'/'
+    #breakpoint()
     filesSciTemp=os.listdir(pathSci)
     print("############## filesSciTemp= ",filesSciTemp)
 
@@ -93,7 +95,8 @@ def read_fits_map_L3_V2(obskey="20251016UTa",imagetype="Map",Level="L3",
         filesSci=filesSciTemp
         
     #pathIGB=pathin+'New_Results/'+obskey[:-1]+'/'+obskey+'/L1/'
-    pathIGB=pathin+'/'+obskey[:-1]+'/'+obskey+'/L1/'
+    #pathIGB=pathin+'/'+obskey[:-1]+'/'+obskey+'/L1/'
+    pathIGB=pathin+'/'+obskey[0:10]+'/'+obskey+'/L1/'
     filesIGBTemp=os.listdir(pathIGB)
     filesIGB=[]
     if dataversion=='H':
@@ -424,8 +427,10 @@ def read_fits_map_L4(LonSys,collection="20220904-20220905",
     
     fits_in_directory = [item for item in files_in_directory \
                          if '.fits' in item ]  
+    #print("############### fits_in_directory=",fits_in_directory)
     collection_in_directory = [item for item in fits_in_directory \
                          if collection in item]
+    #print("############### collection_in_directory=",collection_in_directory)
     LonSys_in_directory = [item for item in collection_in_directory \
                          if 'Sys'+LonSys in item]
     print("############### LonSys_in_directory=",LonSys_in_directory)

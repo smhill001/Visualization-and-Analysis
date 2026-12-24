@@ -1,3 +1,5 @@
+
+
 def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
     """
     Plots data and trends from feature-regions (NH3, cloud plumes, or NEDFs)
@@ -30,7 +32,7 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
     import matplotlib.dates as mdates
     import csv
     import sys
-    sys.path.append('C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Maps')
+    sys.path.append('/mnt/data/git_repos//Jupiter_NH3_Analysis_P3/Maps')
     import wind_speed_from_longitude_pair as ws
     
     ###########################################################################
@@ -79,10 +81,18 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
                                       ['Longitude (deg)','Area (sq. deg.)','fNH3 (ppm)']],
                     "columns":[[8,10,13],[9,4,14]]}}
     
+    ###########################################################################
+    #!!!!!!!!!!!!! MANUAL PARAMETER!
+    ###########################################################################
     config=configSED
     
     datetimestart=datetime.strptime("2024-09-01", "%Y-%m-%d")
     datetimeend=datetime.strptime("2026-01-01", "%Y-%m-%d")
+
+    ##############!!!! Special to AGU26
+    datetimestart=datetime.strptime("2024-10-01", "%Y-%m-%d")
+    datetimeend=datetime.strptime("2025-12-01", "%Y-%m-%d")
+    ##############
     
     infile=config[feature_type]["file"]
     title=config[feature_type]["title"]
@@ -90,12 +100,20 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
     subtitles=np.array(config[feature_type]["subtitles"])
     columns=np.array(config[feature_type]["columns"])
     
-    fig,axs=pl.subplots(2,3,figsize=(12,6), dpi=150, facecolor="white",sharex=True)
-    fig.suptitle(title, fontsize=14)
     print(pathmapplots)
     print()
     print(infile)
-    data_array = np.genfromtxt(pathmapplots+infile, delimiter=',',dtype=None)
+    #data_array_temp = np.genfromtxt(pathmapplots+infile, delimiter=',',dtype=None)
+    #data_array = np.char.strip(data_array_temp[:, 0], chars='\ufeff\r\n ')
+    #with open(target_file, mode='r', encoding='utf-8-sig', newline='') as f:
+    #data_array = np.genfromtxt(f, delimiter=',', dtype=str)
+    data_array = np.genfromtxt(
+        pathmapplots + infile,
+        delimiter=',',
+        dtype=str,
+        encoding='utf-8-sig'
+    )   
+    data_array[:, 0] = np.char.strip(data_array[:, 0], chars='\ufeff\r\n ')
     
     date_form = mdates.DateFormatter("%y-%m-%d")
     
@@ -115,25 +133,42 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
     stdPCld=[]
     labels=[]
     
+    fig,axs=pl.subplots(2,3,figsize=(12,6), dpi=150, facecolor="white",sharex=True)
+    fig.suptitle(title, fontsize=14)
+    
+    ################!!!! Special to AGU2026
+    figagu26,axsagu26=pl.subplots(4,1,figsize=(8,5), dpi=150, facecolor="white",sharex=True)
+    #figagu26.suptitle("Temporal Changes", fontsize=14)
+    ################!!!!
+    
     for pl_col in range(0,2):  #!!! I have row and column nomenclature swapped in the indices pl_col and pl_row
         for pl_row in range(0,3):
             col=columns[pl_col,pl_row]
             subtitle=subtitles[pl_col,pl_row]
+            print("pl_col, pl_row =",pl_col,pl_row)
             for i in range(1,11):  
-                filtered_data = data_array[data_array[:,0] == str(i).encode('ascii')]
+                print("i=",i)
+                filtered_data = data_array[data_array[:,0] == str(i)]#.encode('ascii')]
+                
+                #print("data_array[data_array=",[data_array[:,0],data_array[:,0] == str(i).encode('ascii')])
                 if len(filtered_data)>0:
-                    tstr=[]
-                    t=[]
-                    tjd=[]
+                    tstr=[] #timestring
+                    t=[] #time
+                    tjd=[] #JD time
                     for j in range(0,len(filtered_data)):
-                        tstr.append(filtered_data[j,3].decode("ascii")[:19])
-                        t.append(datetime.strptime(filtered_data[j,3].decode("ascii")[:19], "%Y-%m-%dT%H:%M:%S"))
+                        tstr.append(filtered_data[j,3][:19])
+                        t.append(datetime.strptime(filtered_data[j,3][:19], "%Y-%m-%dT%H:%M:%S"))
                         tjd.append(filtered_data[j,2])
                     #print(tjd)
                     y=np.array(filtered_data[:,col],dtype=float)
                     tjd=np.array(tjd,dtype=float)
                     #print(tjd)
                     axs[pl_col,pl_row].scatter(t,y,s=5,label="Reg. "+str(i))
+                    
+                    ##############!!!! Special to AGU26
+                    if pl_col+2*pl_row < 4: 
+                        axsagu26[pl_col+2*pl_row].scatter(t,y,color='k',s=10,label="Reg. "+str(i))
+                    ##############!!!!
                     
                     #!!! Dont really need the if statements here - could just hardwire to data columns
                     #if pl_row in [0,1,2]: 
@@ -145,7 +180,11 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
                         latcoefficients = np.polyfit(tjd, y, 1)
                         p = np.poly1d(latcoefficients)
                         axs[pl_col,pl_row].plot(t,p(tjd),linewidth=0.5)
-
+                        
+                        ##############!!!! Special to AGU26
+                        axsagu26[pl_col+2*pl_row].plot(t,p(tjd),linewidth=1.0,color='k')
+                        ##############
+                        
                         if len(t)>1:
 
                             lat_speed_by_label[i] = {
@@ -181,6 +220,10 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
                         p = np.poly1d(loncoefficients)
                         axs[pl_col,pl_row].plot(t,p(tjd),linewidth=0.5)
                         
+                        ##############!!!! Special to AGU26
+                        axsagu26[pl_col+2*pl_row].plot(t,p(tjd),linewidth=1.0,color='k')
+                        ##############
+
                         if len(t)>1:
                             
                             mps,dpd=ws.wind_speed_from_long_pair(avglat[labels.index(i)],p(tjd.min()),
@@ -211,6 +254,11 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
                         p = np.poly1d(areacoefficients)
                         axs[pl_col,pl_row].plot(t,p(tjd),linewidth=0.5)
                         
+                        ##############!!!! Special to AGU26
+                        axsagu26[pl_col+2*pl_row].plot(t,p(tjd),linewidth=1.0,color='k')
+                        ##############
+
+                        
                         if len(t)>1:
                             
                             area_by_label[i] = {
@@ -231,6 +279,11 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
                         avgstrengthcoefficients = np.polyfit(tjd, y, 1)
                         p = np.poly1d(avgstrengthcoefficients)
                         axs[pl_col,pl_row].plot(t,p(tjd),linewidth=0.5)
+                        
+                        ##############!!!! Special to AGU26
+                        axsagu26[pl_col+2*pl_row].plot(t,p(tjd),linewidth=1.0,color='k')
+                        ##############
+
                         
                         if len(t)>1:
                             
@@ -260,8 +313,29 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
             if "mb" in ylabels[pl_col,pl_row]:
                 axs[pl_col,pl_row].invert_yaxis()
 
+            ##############!!!! Special to AGU2026
+            titles=["Latitude Centroid (deg)","Longitude Centroid (deg)","Mean Pressure (mb)","Mean Area (sq. deg.)"]
+            date_form_AGU26 = mdates.DateFormatter("%Y-%m-%d")
+
+            print("pl_col+2*pl_row=",pl_col+2*pl_row)
+            if pl_col+2*pl_row < 4:
+                axsagu26[pl_col+2*pl_row].set_title(titles[pl_col+2*pl_row], fontsize=12)
+                #axsagu26[pl_col+2*pl_row].set_ylabel(ylabels[pl_col,pl_row],fontsize=9)
+                axsagu26[pl_col+2*pl_row].tick_params('x', labelsize=8)
+                axsagu26[pl_col+2*pl_row].xaxis.set_major_formatter(date_form_AGU26)
+                axsagu26[pl_col+2*pl_row].xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+                axsagu26[pl_col+2*pl_row].set_xlim(datetimestart,datetimeend)
+                axsagu26[pl_col+2*pl_row].grid(linewidth=0.2)
+    
+                print(ylabels[pl_col,pl_row])
+                #if "mb" in ylabels[pl_col+2*pl_row]:
+                #    axsagu26[pl_col+2*pl_row].invert_yaxis()
+            ################
     axs[0,0].legend(fontsize=8,ncols=2,loc='lower left')
     axs[1,1].legend(fontsize=8,ncols=2,loc='upper left')
+
+    #axs[0,0].legend(fontsize=8,ncols=2,loc='lower left')
+    #axs[1,1].legend(fontsize=8,ncols=2,loc='upper left')
 
 
 
@@ -270,6 +344,13 @@ def plot_blob_features(pathmapplots,feature_type='NH3',axsnp=False,):
     fig.subplots_adjust(left=0.05, bottom=0.08, right=0.98, top=0.90,
                 wspace=0.25, hspace=0.15)     
     fig.savefig(pathmapplots+"2024-25 "+feature_type+" time series.png",dpi=300)
+
+    ##############!!!! Special to AGU2026
+    figagu26.subplots_adjust(left=0.12, bottom=0.08, right=0.97, top=0.90,
+                wspace=0.25, hspace=0.4)     
+    axsagu26[2].invert_yaxis()
+    figagu26.savefig(pathmapplots+"2024-25 "+feature_type+" time series AGU2026.png",dpi=300)
+    ##############!!!!
 
     lonfields = [
         'label',
@@ -369,9 +450,16 @@ def plot_ALL_blob_features(proj='NEZ',dataset="2024-2025 NEZ"):
     """
     import sys
     import matplotlib.pyplot as pl
+    import os
+    import socket
+    os.chdir('/mnt/data/git_repos/Visualization-and-Analysis')
+    #import plot_profile_scatter as pps
+    hostname = socket.gethostname()
+    from config_VA import Host_path, Profile_code
+
     sys.path.append('C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Winds/')
     import ZonalHSTWinds as ZHSTW
-    pathmapplots="C:/Astronomy/Projects/SAS 2021 Ammonia/Jupiter_NH3_Analysis_P3/Studies/"+proj+"/" 
+    pathmapplots=Host_path[hostname]+"/../git_repos/Jupiter_NH3_Analysis_P3/Studies/"+proj+"/" 
     if dataset=="2024-2025 NEZ":
         datafile=dataset+" Mean Sys1 0-360 15N-15S blobs fNH3 Tracker.csv"
 
@@ -415,7 +503,7 @@ def plot_ALL_blob_features(proj='NEZ',dataset="2024-2025 NEZ"):
                      elinewidth=1.0,marker="o",markersize=3)
     
     labels,NH3_indices,Plume_indices,NEDF_indices=ZHSTW.NEZ_feature_quiver_plot()
-    
+    return()
     print(labels)
     axsnpavg.set_ylim(1500.,2200.)
     axsnpavg.set_xlim(60.,180.)

@@ -5,8 +5,8 @@ def map_and_scatter_SCubed(obskey,ROI_ID,patchx,patchy,mapydata,RGBpatch,dateobs
                     maptitles=['','',''],
                     cont=False,FiveMicron=False,
                     cbar_rev=False,swap_xy=False,axis_inv=False,cbar_title="Test",
-                    suptitle="Test",ROI=False,smoothcont=0,dataversion=2,
-                    fNH3factor=1.0,GMM_clusters=0):
+                    suptitle="Test",ROI=False,smoothcont=0,smoothpatch=True,dataversion=2,
+                    fNH3factor=1.0,GMM_clusters=0,plot_ellipse=True):
     """
     PURPOSE:    Makes a pair of plots, the left one is a patch map of one data
                 set overlayed by another patch map data set. The right plot is
@@ -155,15 +155,21 @@ def map_and_scatter_SCubed(obskey,ROI_ID,patchx,patchy,mapydata,RGBpatch,dateobs
     ###########################################################################
     # Compute patches and plot maps
     ###########################################################################
+    print(cont,smoothpatch)
+    if smoothpatch:
+        patchx = gaussian_filter(patchx, sigma=smoothpatch)
+        patchy = gaussian_filter(patchy, sigma=smoothpatch)
+        
     cbttl="Mean="+str(np.mean(patchy))[:4]+" $\pm$ "+str(np.std(patchy))[:3]
     statistics |={'mean_y':np.mean(patchy),'mean_x':np.mean(patchx),
                   'stdv_y':np.std(patchy),'stdv_x':np.std(patchx)}
     #cbttl='test while mean not working for CI or AOI'
+    
     tp,vn,vx,tx,cbary=PP.plot_patch(patchy,LatLims,LonLimsEast,
                                      PlotCM,LonRng,ctbls[1],
                                      axs3[0],'%3.2f',
                                      cbar_reverse=cbar_rev,vn=ylow,vx=yhigh,n=6,
-                                     cbar_title=cbttl)
+                                     cbar_title=cbttl,cbar_title_x=-2.0)
     
     tp,vn,vx,tx,cbarRGB=PP.plot_patch(RGBpatch,LatLims,LonLimsEast,
                                      PlotCM,LonRng,ctbls[0],
@@ -176,18 +182,23 @@ def map_and_scatter_SCubed(obskey,ROI_ID,patchx,patchy,mapydata,RGBpatch,dateobs
                                      PlotCM,LonRng,ctbls[0],
                                      axs3[2],'%3.2f',
                                      cbar_reverse=False,vn=xlow,vx=xhigh,n=6,
-                                     cbar_title=cbttl)
+                                     cbar_title=cbttl,cbar_title_x=-2.0)
     
     ###########################################################################
     # Overplot contours if requested.
     # !!!! Smoothing should only be if we're looking at HST data
     ###########################################################################
-    if cont:
+    if cont and (smoothpatch==0):
         patchxsmth = gaussian_filter(patchx, sigma=smoothcont)
         temp=PC.plot_contours_on_patch(axs3[2],patchxsmth,LatLims,LonLimsEast,
                                        txinx,frmt='%3.0f',clr='k')
         patchysmth = gaussian_filter(patchy, sigma=smoothcont)
         temp=PC.plot_contours_on_patch(axs3[0],patchysmth,LatLims,LonLimsEast,
+                                       txiny,frmt='%3.0f',clr='r')
+    elif cont and (smoothpatch>0):
+        temp=PC.plot_contours_on_patch(axs3[2],patchx,LatLims,LonLimsEast,
+                                       txinx,frmt='%3.0f',clr='k')
+        temp=PC.plot_contours_on_patch(axs3[0],patchy,LatLims,LonLimsEast,
                                        txiny,frmt='%3.0f',clr='r')
 
     ###########################################################################
@@ -215,19 +226,24 @@ def map_and_scatter_SCubed(obskey,ROI_ID,patchx,patchy,mapydata,RGBpatch,dateobs
                      LatLims,LonLimsEast,axs1,xlow,xhigh,ylow,yhigh,FiveMicron,
                      axis_inv=axis_inv,ROI=ROI,amfpatch=amfdata,
                      dataversion=dataversion,xaxistitle=maptitles[2],yaxistitle=maptitles[0],
-                     fNH3factor=fNH3factor,GMM_clusters=GMM_clusters)
+                     fNH3factor=fNH3factor,GMM_clusters=GMM_clusters,plot_ellipse=plot_ellipse)
         if not swap_xy:    
             print("Calling ROI",maptitles[2],maptitles[0])
             ROIout,Mahalanobis_out=prs.plot_roi_scatter(obskey,dateobs,ROI_ID,patchy,patchx,PlotCM,
                      LatLims,LonLimsEast,axs1,ylow,yhigh,xlow,xhigh,FiveMicron,
                      axis_inv=axis_inv,ROI=ROI,amfpatch=amfdata,
                      dataversion=dataversion,xaxistitle=maptitles[2],yaxistitle=maptitles[0],
-                     fNH3factor=fNH3factor,GMM_clusters=GMM_clusters)
+                     fNH3factor=fNH3factor,GMM_clusters=GMM_clusters,plot_ellipse=plot_ellipse)
 
         ROIcolors={"Hot Spot":'r',
              "Gyre":'g',
              "Cloud Plume":'b',
-             "Reference":'k'}           
+             "Reference":'k'}   
+        #ROIcolors={"SED Hotspot":'r',
+        #     "SED in EZ(S)":'g',
+        #     "SED Cloud Plume":'b',
+        #     "SEB Reference":'k'}           
+        
         for R in ROI:
             
             for i in [0,1,2]:
@@ -273,13 +289,14 @@ def map_and_scatter_SCubed(obskey,ROI_ID,patchx,patchy,mapydata,RGBpatch,dateobs
             if BZind[key][0]>1.0 or BZind[key][1]<0.0:
                 print("do nothing")
             else:
-                axs3[0].axvspan(360-LonLimsEast[0],360-LonLimsEast[0]-1,
-                                ymin=BZind[key][1],ymax=BZind[key][0],alpha=1.0,
-                                color=clr)
-                axs3[0].axvspan(360-LonLimsEast[1],360-LonLimsEast[1]+1,
-                                ymin=BZind[key][1],ymax=BZind[key][0],alpha=1.0,
-                                color=clr)
-                
+                for i in [0,1,2]:
+                    axs3[i].axvspan(360-LonLimsEast[0],360-LonLimsEast[0]-1,
+                                    ymin=BZind[key][1],ymax=BZind[key][0],alpha=1.0,
+                                    color=clr)
+                    axs3[i].axvspan(360-LonLimsEast[1],360-LonLimsEast[1]+1,
+                                    ymin=BZind[key][1],ymax=BZind[key][0],alpha=1.0,
+                                    color=clr)
+                    
                 clrind=clrind+1
                 
     return ROIout,Mahalanobis_out,fig3,axs1,axs3

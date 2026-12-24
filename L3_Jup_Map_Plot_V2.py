@@ -79,8 +79,9 @@ def GMM_overplot(axscor,obskey,ROI_ID,xaxistitle,dataversion='H',fNH3factor=1.0,
     # Load data with headers
     path=Compare_data_path[hostname]
     #fn="new_mahalanobis_clusters.json"
-    fn="new_mahalanobis_clusters 20260827.json"
+    #fn="new_mahalanobis_clusters 20260827.json"
     #fn="clusters - 20261113.json"
+    fn="clusters - 20261120.json"
     print("222222222222 GMM_overplot: total_clusters= ",total_clusters)
     #return()
 
@@ -276,6 +277,7 @@ def write_Mahal_out(Mahalanobis_out,pathmapplots,fnout):
             vals=Mahalanobis_out['pairwise_roi']['D'][i,:]
             # Write the cleaned row to the CSV
             writer.writerow(vals)
+            
 def rolling_corr2d(A, B, wdeg,dataversion=2):
     
     if dataversion=='H':
@@ -326,8 +328,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                         coef=[0.,0.],subproj='',figxy=[8.0,4.0],FiveMicron=False,
                         plotoptions=["contours","surface"],
                         ROI_ID=False,ROI=False,segment=False,
-                        LimbCorrection=False,dataversion=2,smoothcont=0,
-                        compare=False,fNH3factor=1.0,GMM_clusters=0):
+                        LimbCorrection=False,dataversion=2,smoothcont=0,smoothpatch=0,
+                        compare=False,fNH3factor=1.0,GMM_clusters=0,plot_ellipse=True):
     """
     Created on Sun Nov  6 16:47:21 2022
     
@@ -406,7 +408,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
 
 
     print("############### len(obskey)= ",len(obskey))
-    if len(obskey)==11:
+    #if len(obskey)==11:
+    if len(obskey)==11 or len(obskey)==12:
         if (not FiveMicron) or FiveMicron=="png":
             if dataversion==2:
                 PCldhdr,PClddata,fNH3hdr,fNH3data,RGB,RGB_CM,RGBtime= \
@@ -553,7 +556,7 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                                                         dataversion=dataversion,noplot=False)
 
     ###########################################################################
-    ## Just RGB and Cloud Pressure
+    ## AOI and CI just for HST
     ###########################################################################
     if dataversion=='H':
         AOI_patch,TestAOI,tx_AOI,fnAOI,RGB4Display=mac.map_and_context(obskey,AOIdata,
@@ -589,7 +592,7 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                                                             dataversion=dataversion,noplot=False)
        
     if "wave" in plotoptions:
-        L4M.RossbyWavePlot(obskey,NH3LonLims,CoLatLims,fNH3_patch_mb,PCld_patch,[6,6],
+        L4M.RossbyWavePlot(obskey,NH3LonLims,CoLatLims,fNH3_patch_mb*fNH3factor,PCld_patch,[6,6],
                            pathmapplots,LonSys,dataversion=dataversion,LatSlices=[[-11,-13],[-8,-10],[-6,-8]])
 
     ###########################################################################
@@ -623,8 +626,9 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
             Level='L3',maptitles=maptitles,
             cbar_rev=True,cbar_title="Cloud-top Pressure (mb)",
             axis_inv=True,ROI=ROI,cont=("contours" in plotoptions),
-            smoothcont=smoothcont,dataversion=dataversion,fNH3factor=fNH3factor,
-            GMM_clusters=GMM_clusters)
+            smoothcont=smoothcont,smoothpatch=smoothpatch,
+            dataversion=dataversion,fNH3factor=fNH3factor,
+            GMM_clusters=GMM_clusters,plot_ellipse=plot_ellipse)
         print("############### ROIout= ",ROIout)
         print()
         
@@ -769,8 +773,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
                            "Color Index (CI)"],
                 cbar_rev=False,cbar_title="Cloud-top Pressure (mb)",
                 axis_inv=False,ROI=ROI,cont=("contours" in plotoptions),
-                smoothcont=smoothcont,dataversion=dataversion,
-                fNH3factor=1.0,GMM_clusters=GMM_clusters)
+                smoothcont=smoothcont,smoothpatch=smoothpatch,dataversion=dataversion,
+                fNH3factor=1.0,GMM_clusters=GMM_clusters,plot_ellipse=plot_ellipse)
             fnout=mfn.make_L2_L3_map_png_filenames(obskey,fnNH3,'L3',LonSys,CoLatLims,LonLimsEast,
                                          coef=0.0,FiveMicron=False,
                                          dataversion=dataversion,param_name='AOI_vs_CI')
@@ -787,8 +791,8 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
         if 'correl' in plotoptions:
             #figc,axsc=pl.subplots(1,figsize=(5,5), dpi=150, facecolor="white")
             #figc.suptitle(obskey+" Correlation")
-    
-            cc2d=rolling_corr2d(norm_A,norm_B,3,dataversion=dataversion)
+            boxwidthdeg=2.5
+            cc2d=rolling_corr2d(norm_A,norm_B,boxwidthdeg,dataversion=dataversion)
             print("########### cc2d.shape= ",cc2d.shape,np.max(cc2d))
 
         ctbls=["seismic_r","BrBG"]
@@ -800,10 +804,10 @@ def L3_Jup_Map_Plot_V2(obskey="20251016UTa",target="Jupiter",
             figxy,ctbls,pathmapplots,"Blank","Normalized fNH3 Residuals vs Box Correlation",
             Level='L3',maptitles=["Normalized Residuals (fNH3 - PCld)",
                        "Context Image (673/502/395nm)",
-                       "5x5 deg Box Correlation"],cbar_rev=False,cbar_title="Cloud-top Pressure (mb)",
+                       str(boxwidthdeg)+"x"+str(boxwidthdeg)+" deg Box Correlation"],cbar_rev=False,cbar_title="Cloud-top Pressure (mb)",
             axis_inv=False,ROI=ROI,cont=("contours" in plotoptions),
-            smoothcont=smoothcont,dataversion=dataversion,
-            fNH3factor=1.0)
+            smoothcont=smoothcont,smoothpatch=smoothpatch,dataversion=dataversion,
+            fNH3factor=1.0,plot_ellipse=plot_ellipse)
         fnout=mfn.make_L2_L3_map_png_filenames(obskey,fnNH3,'L3',LonSys,CoLatLims,LonLimsEast,
                                      coef=0.0,FiveMicron=False,
                                      dataversion=dataversion,param_name='Resid_vs_Correl')

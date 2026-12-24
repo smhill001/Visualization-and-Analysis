@@ -47,6 +47,8 @@ def RossbyWavePlot(collection,LonLims,CoLatLims,fNH3_patch_mb,PCld_patch_mb,figs
 
     LatSlices=np.array(LatSlices)
     Features=['Hot Spots','Cloud Plumes','NH3 Gyres']
+    Features=['SEB Reference','SED Hot Spot','SED Cloud Plumes']
+    #Features=['SED (in SEZ)','SED Cloud Plumes','SED Hotspot']
     print("LatSlices.shape()",LatSlices.shape[0])
 
     #######################################################################
@@ -63,7 +65,7 @@ def RossbyWavePlot(collection,LonLims,CoLatLims,fNH3_patch_mb,PCld_patch_mb,figs
             LatSlice=LatSlice*20
             lon_array=np.arange(LonLims[1],LonLims[0],-0.05)#+200
             PCldminmax=[1000,3000]
-            fNH3minmax=[0,300]
+            fNH3minmax=[0,400]
             fnout=pathmapplots+collection+" HST Wave.png"
             hw_box = boxcorrdegrees*10 # 5deg = 50 pixel hw_box (2.5 deg then 2x)
         else:
@@ -648,7 +650,7 @@ def L4_Jup_Map_Plot_V2(collection="20240129-20240202",IRTFcollection='20240205-2
     import map_and_scatter as mas
     import read_fits_V2 as RF2
     import find_extrema as FX
-    import find_blob
+    #import find_blob #!!!!!!!!Has to be commented out when running from L4_Jup_Map_Plot_V2, but commented IN when running from L4_map_script
     #import plot_roi_scatter as prs
 
 

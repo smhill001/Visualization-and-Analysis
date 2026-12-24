@@ -14,10 +14,10 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 import matplotlib.ticker as mticker
 from matplotlib import colors
 
-ROI={"Hot Spot":[98,100,61.0,2.0],
-                  "Gyre":[95,97,63.0,4.0],
-                  "Cloud Plume":[96,98,53.0,2.0],
-                  "Reference":[102,103,55,8.0]
+ROI={"SED Hotspot":[98,100,61.0,2.0],
+                  "SED in EZ(S)":[94,96,61.0,4.0],
+                  "SED Cloud Plume":[96,97,52.0,1.5],
+                  "SEB Reference":[101,102,55,8.0]
                   }
 
 # red, green, blue, yellow, orange, pink, purple, gray
@@ -93,10 +93,10 @@ cbar = fig0.colorbar(show, cax=cax, ticks=np.arange(v_max), orientation='vertica
 cbar.set_ticklabels(np.arange(1, v_max + 1))
 cbar.ax.set_ylabel(cbar_title, size=9, labelpad=5, y=0.5)
 
-ROIcolors={"Hot Spot":'r',
-     "Gyre":'g',
-     "Cloud Plume":'b',
-     "Reference":'k'}           
+ROIcolors={"SED Hotspot":'r',
+     "SED in EZ(S)":'g',
+     "SED Cloud Plume":'b',
+     "SEB Reference":'k'}           
 for R in ROI:
     axs0.plot(np.array([ROI[R][2]+ROI[R][3],ROI[R][2]-ROI[R][3],
                   ROI[R][2]-ROI[R][3],ROI[R][2]+ROI[R][3],
@@ -114,7 +114,7 @@ fig1,axs1=pl.subplots(3,2,figsize=(8,5), dpi=150, facecolor="white",
                     sharey=True,sharex=True)
 fig1.suptitle("Cluster Membership Probabilities")
 
-cluster_labels=['Hotspot','Cloud Plume','?','NH3 Enhancement','?','?']
+cluster_labels=['SED 5-micron Hotspot','Cloud Plume','SEB Transition','SED in EZ(S)','SEB','EZ(N) Gyre']
 
 
 for i in range(0,3):

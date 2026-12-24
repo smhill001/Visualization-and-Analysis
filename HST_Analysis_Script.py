@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 def HST_Analysis_Script(obskeyHST,LonSys,HST=True,SCT=False,ROI=False,ROI_ID='',
-                        compare=False,segment=False,fNH3factor=1.0,GMM_clusters=0):
+                        compare=False,segment=False,fNH3factor=1.0,GMM_clusters=0,
+                        plot_ellipse=True,smoothpatch=0):
     
     import sys
     import socket
@@ -14,7 +15,8 @@ def HST_Analysis_Script(obskeyHST,LonSys,HST=True,SCT=False,ROI=False,ROI_ID='',
     import L3_Jup_Map_Plot_V2 as L3MP
 
     collection=Study_Maps[obskeyHST]['collection']
-    plotoptions=Study_Maps[obskeyHST][LonSys]['plotoptions']
+    plotoptions=Study_Maps[obskeyHST][LonSys][ROI_ID]['plotoptions']
+
     print(ROI_ID,LonSys)
     print()
     print(Study_Maps[obskeyHST][LonSys])
@@ -35,17 +37,21 @@ def HST_Analysis_Script(obskeyHST,LonSys,HST=True,SCT=False,ROI=False,ROI_ID='',
     if HST:
         print("@@@@@@@@@@@@@@@@@@@@@ ROI_ID=",ROI_ID)
         print("@@@@@@@@@@@@@@@@@@@@@ GMM_clusters= ",GMM_clusters)
+        print("@@@@@@@@@@@@@@@@@@@@@ plotoptions= ",plotoptions)
         #return()
 
         L3MP.L3_Jup_Map_Plot_V2(obskey=obskeyHST, 
                                 CoLatLims=CoLatLims,LonRng=LonRng,CMpref=CMpref,LonSys=LonSys, 
                                 subproj='SCubed 2025/'+obskeyHST,plotoptions=plotoptions,
-                                dataversion='H',smoothcont=5,segment=segment,ROI_ID=ROI_ID,
-                                ROI=ROI,compare=compare,fNH3factor=fNH3factor,GMM_clusters=GMM_clusters)
+                                dataversion='H',smoothcont=5,smoothpatch=smoothpatch,segment=segment,
+                                ROI_ID=ROI_ID,
+                                ROI=ROI,compare=compare,fNH3factor=fNH3factor,GMM_clusters=GMM_clusters,
+                                plot_ellipse=plot_ellipse)
 
     if SCT:
         L3MP.L3_Jup_Map_Plot_V2(obskey=collection, 
                                 CoLatLims=CoLatLims,LonRng=LonRng,CMpref=CMpref,LonSys=LonSys, 
                                 subproj='SCubed 2025/'+obskeyHST,plotoptions=plotoptions,
                                 dataversion=2,smoothcont=0,segment=segment,ROI_ID=ROI_ID,
-                                ROI=ROI,compare=compare,fNH3factor=fNH3factor)
+                                ROI=ROI,compare=compare,fNH3factor=fNH3factor,
+                                plot_ellipse=plot_ellipse)
